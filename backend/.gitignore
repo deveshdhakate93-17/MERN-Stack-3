@@ -1,0 +1,13 @@
+# Ignore a specific file
+config.env
+
+# Ignore a whole folder (like node_modules or logs)
+node_modules/
+log/
+
+# Ignore all files with a specific extension (e.g., all .log files)
+*.log
+
+# Ignore OS-generated files
+.DS_Store
+Thumbs.db
