@@ -69,7 +69,7 @@ const Signup = () => {
             <FiUserPlus className="auth-icon" />
           </div>
           <h1 className="auth-title">Create Account</h1>
-          <p className="auth-subtitle">Join ProductHub and start managing your catalog</p>
+          <p className="auth-subtitle">Join Om Sai Ram Enterprises and start managing your ledger</p>
         </div>
 
         {error && (

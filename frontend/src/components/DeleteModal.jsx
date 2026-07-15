@@ -1,7 +1,22 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiAlertTriangle } from 'react-icons/fi';
 
-const DeleteModal = ({ isOpen, product, onConfirm, onCancel }) => {
+/**
+ * Generic delete confirmation modal.
+ *
+ * Props
+ * ─────
+ * isOpen      {boolean}  – whether to show the modal
+ * item        {object}   – the item to delete (needs a `.name` field)
+ * product     {object}   – legacy alias for `item` (backward-compatible)
+ * itemLabel   {string}   – human-readable label shown in the dialog, e.g. "Person" (default: "Product")
+ * onConfirm   {function} – called when user clicks "Delete"
+ * onCancel    {function} – called when user clicks "Cancel" or the overlay
+ */
+const DeleteModal = ({ isOpen, item, product, itemLabel = 'Product', onConfirm, onCancel }) => {
+  // Support both `item` (new) and `product` (legacy) props
+  const target = item || product;
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -26,11 +41,11 @@ const DeleteModal = ({ isOpen, product, onConfirm, onCancel }) => {
             <div className="modal-icon">
               <FiAlertTriangle />
             </div>
-            <h3 className="modal-title">Delete Product</h3>
+            <h3 className="modal-title">Delete {itemLabel}</h3>
             <p className="modal-message">
               Are you sure you want to delete{' '}
               <span className="modal-product-name">
-                "{product?.name}"
+                &ldquo;{target?.name}&rdquo;
               </span>
               ? This action cannot be undone.
             </p>

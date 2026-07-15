@@ -1,7 +1,7 @@
 {
-  "name": "producthub-backend",
+  "name": "om-sai-ram-enterprises-backend",
   "version": "1.0.0",
-  "description": "ProductHub REST API - Node.js + Express + MongoDB",
+  "description": "Om Sai Ram Enterprises REST API - Node.js + Express + MongoDB",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

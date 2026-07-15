@@ -44,16 +44,53 @@ const productSchema = new mongoose.Schema(
       min: [0, 'Stock cannot be negative'],
       default: 0,
     },
-    rating: {
+    labelName: {
+      type: String,
+      trim: true,
+    },
+    dmSize: {
+      type: String,
+      trim: true,
+    },
+    sizes: {
+      type: [String],
+      enum: ['22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', 'L', 'XL', 'XXL'],
+      default: [],
+    },
+    color: {
+      type: String,
+      trim: true,
+    },
+    dateAdded: {
+      type: Date,
+      default: Date.now,
+    },
+    paymentDate: {
+      type: Date,
+    },
+    person: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Person',
+      required: [true, 'A linked person is required'],
+    },
+    totalAmount: {
       type: Number,
-      min: [0, 'Rating cannot be less than 0'],
-      max: [5, 'Rating cannot exceed 5'],
       default: 0,
+    },
+    notes: {
+      type: String,
+      trim: true,
     },
   },
   {
     timestamps: true,
   }
 );
+
+// Compute totalAmount before saving
+productSchema.pre('save', function (next) {
+  this.totalAmount = this.price * this.stock;
+  next();
+});
 
 module.exports = mongoose.model('Product', productSchema);

@@ -12,13 +12,13 @@ export const useTheme = () => {
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('producthub-theme');
+    const saved = localStorage.getItem('omsairam-theme');
     return saved || 'dark';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('producthub-theme', theme);
+    localStorage.setItem('omsairam-theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {

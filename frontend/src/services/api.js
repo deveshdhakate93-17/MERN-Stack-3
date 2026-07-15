@@ -70,4 +70,25 @@ export const deleteProduct = (id) => {
   return API.delete(`/products/${id}`);
 };
 
+// ── Person API ──
+export const getAllPersons = () => {
+  return API.get('/persons');
+};
+
+export const createOrGetPerson = (data) => {
+  return API.post('/persons', data);
+};
+
+export const getPersonProfile = (id) => {
+  return API.get(`/persons/${id}`);
+};
+
+export const addPayment = (id, data) => {
+  return API.post(`/persons/${id}/payments`, data);
+};
+
+export const deletePerson = (id) => {
+  return API.delete(`/persons/${id}`);
+};
+
 export default API;

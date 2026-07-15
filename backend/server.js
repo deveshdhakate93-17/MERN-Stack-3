@@ -5,6 +5,7 @@ const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
 const productRoutes = require('./routes/productRoutes');
+const personRoutes = require('./routes/personRoutes');
 const authRoutes = require('./routes/authRoutes');
 
 const app = express();
@@ -20,10 +21,11 @@ app.use(cookieParser());
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/persons', personRoutes);
 
 // Health check
 app.get('/', (req, res) => {
-  res.json({ message: 'ProductHub API is running 🚀' });
+  res.json({ message: 'Om Sai Ram Enterprises API is running 🚀' });
 });
 
 // 404 handler

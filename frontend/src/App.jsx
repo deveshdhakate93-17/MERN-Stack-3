@@ -7,6 +7,8 @@ import Products from './pages/Products';
 import AddProduct from './pages/AddProduct';
 import EditProduct from './pages/EditProduct';
 import ProductDetails from './pages/ProductDetails';
+import PersonsList from './pages/PersonsList';
+import PersonProfile from './pages/PersonProfile';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 
@@ -28,6 +30,8 @@ function App() {
             <Route path="/add" element={<AddProduct />} />
             <Route path="/edit/:id" element={<EditProduct />} />
             <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/persons" element={<PersonsList />} />
+            <Route path="/person/:id" element={<PersonProfile />} />
           </Route>
         </Routes>
       </main>

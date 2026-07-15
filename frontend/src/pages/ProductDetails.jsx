@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
-import { FiEdit2, FiTrash2, FiArrowLeft, FiCpu, FiShoppingBag, FiCoffee, FiBook, FiHome, FiActivity, FiHeart, FiTruck, FiGift, FiGrid } from 'react-icons/fi';
+import { FiEdit2, FiTrash2, FiArrowLeft, FiUser, FiCpu, FiShoppingBag, FiCoffee, FiBook, FiHome, FiActivity, FiHeart, FiTruck, FiGift, FiGrid, FiPlus } from 'react-icons/fi';
 import { getProductById, deleteProduct } from '../services/api';
 import DeleteModal from '../components/DeleteModal';
 import SkeletonGrid from '../components/SkeletonGrid';
@@ -29,14 +29,6 @@ const formatPrice = (price) => {
   }).format(price);
 };
 
-const renderStars = (rating) => {
-  const stars = [];
-  const fullStars = Math.floor(rating);
-  for (let i = 0; i < 5; i++) {
-    stars.push(i < fullStars ? '★' : '☆');
-  }
-  return stars.join('');
-};
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -106,10 +98,16 @@ const ProductDetails = () => {
       >
         <div className="detail-header">
           <div>
-            <div style={{ marginBottom: '0.75rem' }}>
+            <div style={{ marginBottom: '0.75rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
               <span className={`category-badge category-${product.category}`}>
                 {product.category}
               </span>
+              {product.person && (
+                <Link to={`/person/${product.person._id}`} className="person-badge-link">
+                  <FiUser />
+                  {product.person.name}
+                </Link>
+              )}
             </div>
             <h1 className="detail-title">{product.name}</h1>
           </div>
@@ -130,30 +128,81 @@ const ProductDetails = () => {
             </p>
           </div>
           <div className="detail-meta-item">
-            <p className="detail-meta-label">Rating</p>
-            <p className="detail-meta-value">
-              <span style={{ color: 'var(--amber)', marginRight: '0.5rem' }}>
-                {renderStars(product.rating)}
-              </span>
-              {product.rating}/5
+            <p className="detail-meta-label">Total Amount</p>
+            <p className="detail-meta-value" style={{ fontSize: '1.1rem' }}>
+              {formatPrice(product.totalAmount || product.price * product.stock)}
             </p>
           </div>
+
           <div className="detail-meta-item">
-            <p className="detail-meta-label">Added</p>
+            <p className="detail-meta-label">Date Added</p>
             <p className="detail-meta-value" style={{ fontSize: '1rem' }}>
-              {new Date(product.createdAt).toLocaleDateString('en-IN', {
+              {new Date(product.dateAdded || product.createdAt).toLocaleDateString('en-IN', {
                 day: 'numeric',
                 month: 'short',
                 year: 'numeric',
               })}
             </p>
           </div>
+          {product.labelName && (
+            <div className="detail-meta-item">
+              <p className="detail-meta-label">Label / Brand</p>
+              <p className="detail-meta-value" style={{ fontSize: '1rem' }}>{product.labelName}</p>
+            </div>
+          )}
+          {product.dmSize && (
+            <div className="detail-meta-item">
+              <p className="detail-meta-label">DM Size</p>
+              <p className="detail-meta-value" style={{ fontSize: '1rem' }}>{product.dmSize}</p>
+            </div>
+          )}
+          {product.color && (
+            <div className="detail-meta-item">
+              <p className="detail-meta-label">Color</p>
+              <p className="detail-meta-value" style={{ fontSize: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span
+                  className="detail-color-swatch"
+                  style={{ backgroundColor: product.color.startsWith('#') ? product.color : undefined }}
+                />
+                {product.color}
+              </p>
+            </div>
+          )}
+          {product.paymentDate && (
+            <div className="detail-meta-item">
+              <p className="detail-meta-label">Payment Date</p>
+              <p className="detail-meta-value" style={{ fontSize: '1rem' }}>
+                {new Date(product.paymentDate).toLocaleDateString('en-IN', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </p>
+            </div>
+          )}
         </div>
 
+        {product.sizes && product.sizes.length > 0 && (
+          <div className="detail-sizes-section">
+            <p className="detail-meta-label" style={{ marginBottom: '0.75rem' }}>Available Sizes</p>
+            <div className="detail-sizes-chips">
+              {product.sizes.map((size) => (
+                <span key={size} className="detail-size-chip">{size}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="detail-actions">
-          <Link to={`/edit/${product._id}`} className="btn btn-primary" id="detail-edit-btn">
-            <FiEdit2 /> Edit Product
-          </Link>
+          {product.person && (
+            <button
+              onClick={() => navigate(`/add?personId=${product.person._id}`)}
+              className="btn btn-primary"
+              id="detail-add-entry-btn"
+            >
+              <FiPlus /> Add Entry
+            </button>
+          )}
           <button
             className="btn btn-danger"
             onClick={() => setShowDeleteModal(true)}

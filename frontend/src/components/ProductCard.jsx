@@ -24,14 +24,6 @@ const formatPrice = (price) => {
   }).format(price);
 };
 
-const renderStars = (rating) => {
-  const stars = [];
-  const fullStars = Math.floor(rating);
-  for (let i = 0; i < 5; i++) {
-    stars.push(i < fullStars ? '★' : '☆');
-  }
-  return stars.join('');
-};
 
 const ProductCard = ({ product, index = 0, onDelete }) => {
   const IconComponent = categoryIcons[product.category] || FiGrid;
@@ -70,6 +62,28 @@ const ProductCard = ({ product, index = 0, onDelete }) => {
         <h3 className="product-name">{product.name}</h3>
       </Link>
 
+      {(product.labelName || product.color || (product.sizes && product.sizes.length > 0)) && (
+        <div className="product-card-tags">
+          {product.labelName && (
+            <span className="product-tag product-tag-label">{product.labelName}</span>
+          )}
+          {product.color && (
+            <span className="product-tag product-tag-color">
+              <span
+                className="product-tag-swatch"
+                style={{ backgroundColor: product.color.startsWith('#') ? product.color : undefined }}
+              />
+              {product.color}
+            </span>
+          )}
+          {product.sizes && product.sizes.length > 0 && (
+            <span className="product-tag product-tag-sizes">
+              {product.sizes.length} {product.sizes.length === 1 ? 'size' : 'sizes'}
+            </span>
+          )}
+        </div>
+      )}
+
       <p className="product-description">{product.description}</p>
 
       <div className="product-card-footer">
@@ -78,10 +92,6 @@ const ProductCard = ({ product, index = 0, onDelete }) => {
           <span className={`product-stock ${product.stock > 0 ? 'stock-in' : 'stock-out'}`}>
             {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
           </span>
-          <div className="product-rating">
-            <span>{renderStars(product.rating)}</span>
-            <span className="rating-value">{product.rating}</span>
-          </div>
         </div>
       </div>
     </motion.div>

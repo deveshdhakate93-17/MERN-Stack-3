@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
+import { FiUser } from 'react-icons/fi';
 import { getProductById, updateProduct } from '../services/api';
 import ProductForm from '../components/ProductForm';
 import SkeletonGrid from '../components/SkeletonGrid';
@@ -30,7 +31,12 @@ const EditProduct = () => {
 
   const handleSubmit = async (formData) => {
     try {
-      const res = await updateProduct(id, formData);
+      // Preserve the person reference on update
+      const payload = { ...formData };
+      if (product?.person?._id) {
+        payload.person = product.person._id;
+      }
+      const res = await updateProduct(id, payload);
       toast.success(`"${res.product.name}" updated successfully!`);
       navigate('/products');
     } catch (error) {
@@ -59,6 +65,25 @@ const EditProduct = () => {
         <h1 className="page-title">Edit Product</h1>
         <p className="page-subtitle">Update the details of your product</p>
       </motion.div>
+
+      {/* Show linked person */}
+      {product?.person && (
+        <motion.div
+          className="selected-person-badge"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          <FiUser />
+          <span>Linked to: <strong>{product.person.name}</strong></span>
+          {product.person.brandLabel && (
+            <span className="selected-person-brand">({product.person.brandLabel})</span>
+          )}
+          <Link to={`/person/${product.person._id}`} className="btn btn-sm btn-secondary">
+            View Profile
+          </Link>
+        </motion.div>
+      )}
 
       <ProductForm
         initialData={product}

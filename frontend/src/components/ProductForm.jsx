@@ -14,6 +14,17 @@ const categories = [
   'Other',
 ];
 
+const SIZE_OPTIONS = ['22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', 'L', 'XL', 'XXL'];
+
+const getTodayISO = () => new Date().toISOString().split('T')[0];
+
+const toDateInputValue = (dateVal) => {
+  if (!dateVal) return '';
+  const d = new Date(dateVal);
+  if (isNaN(d.getTime())) return '';
+  return d.toISOString().split('T')[0];
+};
+
 const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -21,9 +32,15 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
     category: '',
     description: '',
     stock: '',
-    rating: '',
+    labelName: '',
+    dmSize: '',
+    color: '',
+    dateAdded: getTodayISO(),
+    paymentDate: '',
+    notes: '',
   });
 
+  const [selectedSizes, setSelectedSizes] = useState([]);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -35,10 +52,22 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
         category: initialData.category || '',
         description: initialData.description || '',
         stock: initialData.stock?.toString() || '',
-        rating: initialData.rating?.toString() || '',
+        labelName: initialData.labelName || '',
+        dmSize: initialData.dmSize || '',
+        color: initialData.color || '',
+        dateAdded: toDateInputValue(initialData.dateAdded) || getTodayISO(),
+        paymentDate: toDateInputValue(initialData.paymentDate),
+        notes: initialData.notes || '',
       });
+      setSelectedSizes(initialData.sizes || []);
     }
   }, [initialData]);
+
+  const toggleSize = (size) => {
+    setSelectedSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    );
+  };
 
   const validate = () => {
     const newErrors = {};
@@ -71,10 +100,6 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
       newErrors.stock = 'Stock must be a non-negative number';
     }
 
-    if (formData.rating !== '' && (isNaN(formData.rating) || Number(formData.rating) < 0 || Number(formData.rating) > 5)) {
-      newErrors.rating = 'Rating must be between 0 and 5';
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -98,7 +123,9 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
         ...formData,
         price: Number(formData.price),
         stock: Number(formData.stock),
-        rating: formData.rating ? Number(formData.rating) : 0,
+        sizes: selectedSizes,
+        dateAdded: formData.dateAdded || undefined,
+        paymentDate: formData.paymentDate || undefined,
       });
     } catch (err) {
       // Error handled by parent
@@ -128,6 +155,19 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
               placeholder="e.g. iPhone 15 Pro"
             />
             {errors.name && <span className="form-error">{errors.name}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="labelName">Label / Brand Name</label>
+            <input
+              type="text"
+              id="labelName"
+              name="labelName"
+              className="form-input"
+              value={formData.labelName}
+              onChange={handleChange}
+              placeholder="e.g. Nike, Zara, Apple"
+            />
           </div>
 
           <div className="form-group">
@@ -180,21 +220,80 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
             {errors.stock && <span className="form-error">{errors.stock}</span>}
           </div>
 
+
           <div className="form-group">
-            <label className="form-label" htmlFor="rating">Rating (0-5)</label>
+            <label className="form-label" htmlFor="dmSize">DM Size</label>
             <input
-              type="number"
-              id="rating"
-              name="rating"
-              className={`form-input ${errors.rating ? 'error' : ''}`}
-              value={formData.rating}
+              type="text"
+              id="dmSize"
+              name="dmSize"
+              className="form-input"
+              value={formData.dmSize}
               onChange={handleChange}
-              placeholder="e.g. 4.5"
-              min="0"
-              max="5"
-              step="0.1"
+              placeholder="e.g. 32, M, 10.5"
             />
-            {errors.rating && <span className="form-error">{errors.rating}</span>}
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="color">Color</label>
+            <div className="color-input-wrapper">
+              <input
+                type="color"
+                id="colorPicker"
+                className="color-picker-input"
+                value={formData.color.startsWith('#') ? formData.color : '#8B5CF6'}
+                onChange={(e) => setFormData((prev) => ({ ...prev, color: e.target.value }))}
+              />
+              <input
+                type="text"
+                id="color"
+                name="color"
+                className="form-input color-text-input"
+                value={formData.color}
+                onChange={handleChange}
+                placeholder="e.g. Red, #FF0000"
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="dateAdded">Date Added</label>
+            <input
+              type="date"
+              id="dateAdded"
+              name="dateAdded"
+              className="form-input"
+              value={formData.dateAdded}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="paymentDate">Payment Date</label>
+            <input
+              type="date"
+              id="paymentDate"
+              name="paymentDate"
+              className="form-input"
+              value={formData.paymentDate}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="form-group full-width">
+            <label className="form-label">Size</label>
+            <div className="size-chips-container">
+              {SIZE_OPTIONS.map((size) => (
+                <button
+                  type="button"
+                  key={size}
+                  onClick={() => toggleSize(size)}
+                  className={`size-chip ${selectedSizes.includes(size) ? 'size-chip-active' : ''}`}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="form-group full-width">
@@ -209,6 +308,19 @@ const ProductForm = ({ initialData = {}, onSubmit, isEditing = false }) => {
               rows={4}
             />
             {errors.description && <span className="form-error">{errors.description}</span>}
+          </div>
+
+          <div className="form-group full-width">
+            <label className="form-label" htmlFor="notes">Notes (optional)</label>
+            <textarea
+              id="notes"
+              name="notes"
+              className="form-textarea"
+              value={formData.notes}
+              onChange={handleChange}
+              placeholder="Add any extra details, ledger notes, or specifications..."
+              rows={3}
+            />
           </div>
 
           <div className="form-actions">

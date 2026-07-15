@@ -17,7 +17,7 @@ const Navbar = () => {
     <nav className="navbar" id="main-navbar">
       <NavLink to="/" className="navbar-logo">
         <FiBox className="navbar-logo-icon" />
-        ProductHub
+        Om Sai Ram Enterprises
       </NavLink>
 
       <div className="navbar-links">
@@ -32,11 +32,11 @@ const Navbar = () => {
               Dashboard
             </NavLink>
             <NavLink
-              to="/products"
+              to="/persons"
               className={({ isActive }) => `navbar-link ${isActive ? 'active' : ''}`}
-              id="nav-products"
+              id="nav-persons"
             >
-              Products
+              People
             </NavLink>
             <NavLink
               to="/add"

@@ -1,4 +1,5 @@
 const Product = require('../models/Product');
+const Person = require('../models/Person');
 
 // GET /api/products — All products with search, filter, sort, pagination
 const getAllProducts = async (req, res) => {
@@ -28,7 +29,11 @@ const getAllProducts = async (req, res) => {
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const [products, total] = await Promise.all([
-      Product.find(filter).sort(sortObj).skip(skip).limit(parseInt(limit)),
+      Product.find(filter)
+        .populate('person', 'name brandLabel')
+        .sort(sortObj)
+        .skip(skip)
+        .limit(parseInt(limit)),
       Product.countDocuments(filter),
     ]);
 
@@ -62,20 +67,37 @@ const getProductStats = async (req, res) => {
       },
     ]);
 
+    // Count total persons
+    const totalPersons = await Person.countDocuments();
+
+    // Compute total pending across all persons
+    const persons = await Person.find();
+    let totalPaidAll = 0;
+    persons.forEach((p) => {
+      totalPaidAll += p.payments.reduce((sum, pay) => sum + pay.amount, 0);
+    });
+
+    const totalRevenue = stats ? Math.round(stats.totalRevenue) : 0;
+    const totalPending = totalRevenue - totalPaidAll;
+
     res.json({
       success: true,
       stats: stats
         ? {
             totalProducts: stats.totalProducts,
             totalCategories: stats.categories.length,
-            totalRevenue: Math.round(stats.totalRevenue),
+            totalRevenue,
             avgPrice: Math.round(stats.avgPrice),
+            totalPersons,
+            totalPending: Math.max(0, totalPending),
           }
         : {
             totalProducts: 0,
             totalCategories: 0,
             totalRevenue: 0,
             avgPrice: 0,
+            totalPersons,
+            totalPending: 0,
           },
     });
   } catch (error) {
@@ -86,7 +108,7 @@ const getProductStats = async (req, res) => {
 // GET /api/products/:id — Single product
 const getProductById = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await Product.findById(req.params.id).populate('person');
 
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
@@ -104,8 +126,24 @@ const getProductById = async (req, res) => {
 // POST /api/products — Create product
 const createProduct = async (req, res) => {
   try {
+    // Validate sizes if provided
+    const VALID_SIZES = ['22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', 'L', 'XL', 'XXL'];
+    if (req.body.sizes && Array.isArray(req.body.sizes)) {
+      const invalid = req.body.sizes.filter((s) => !VALID_SIZES.includes(s));
+      if (invalid.length > 0) {
+        return res.status(400).json({ success: false, message: `Invalid size(s): ${invalid.join(', ')}` });
+      }
+    }
+
+    // Validate person is provided
+    if (!req.body.person) {
+      return res.status(400).json({ success: false, message: 'A linked person is required' });
+    }
+
     const product = await Product.create(req.body);
-    res.status(201).json({ success: true, product });
+    const populated = await Product.findById(product._id).populate('person', 'name brandLabel');
+
+    res.status(201).json({ success: true, product: populated });
   } catch (error) {
     if (error.name === 'ValidationError') {
       const messages = Object.values(error.errors).map((e) => e.message);
@@ -118,10 +156,32 @@ const createProduct = async (req, res) => {
 // PUT /api/products/:id — Update product
 const updateProduct = async (req, res) => {
   try {
+    // Validate sizes if provided
+    const VALID_SIZES = ['22', '24', '26', '28', '30', '32', '34', '36', '38', '40', '42', 'L', 'XL', 'XXL'];
+    if (req.body.sizes && Array.isArray(req.body.sizes)) {
+      const invalid = req.body.sizes.filter((s) => !VALID_SIZES.includes(s));
+      if (invalid.length > 0) {
+        return res.status(400).json({ success: false, message: `Invalid size(s): ${invalid.join(', ')}` });
+      }
+    }
+
+    // Recalculate totalAmount since findByIdAndUpdate skips pre-save hooks
+    if (req.body.price !== undefined && req.body.stock !== undefined) {
+      req.body.totalAmount = Number(req.body.price) * Number(req.body.stock);
+    } else if (req.body.price !== undefined || req.body.stock !== undefined) {
+      // Fetch current product to compute with existing values
+      const existing = await Product.findById(req.params.id);
+      if (existing) {
+        const price = req.body.price !== undefined ? Number(req.body.price) : existing.price;
+        const stock = req.body.stock !== undefined ? Number(req.body.stock) : existing.stock;
+        req.body.totalAmount = price * stock;
+      }
+    }
+
     const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
       new: true,
       runValidators: true,
-    });
+    }).populate('person', 'name brandLabel');
 
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });

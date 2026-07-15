@@ -46,7 +46,7 @@ const Login = () => {
             <FiLogIn className="auth-icon" />
           </div>
           <h1 className="auth-title">Welcome Back</h1>
-          <p className="auth-subtitle">Sign in to your ProductHub account</p>
+          <p className="auth-subtitle">Sign in to your Om Sai Ram Enterprises account</p>
         </div>
 
         {error && (
